@@ -1,4 +1,12 @@
-import { Hero, Pricing } from '@/components/sections/home'
+import type { Metadata } from 'next'
+
+import Hero from '@/components/sections/home/Hero'
+import Pricing from '@/components/sections/home/Pricing'
+
+export const metadata: Metadata = {
+  title: 'Test Website',
+  description: 'Welcome to Home',
+}
 
 export default function HomePage() {
   return (

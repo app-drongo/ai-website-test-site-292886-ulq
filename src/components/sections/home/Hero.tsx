@@ -2,26 +2,32 @@
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, Code, Zap, Target } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { ArrowRight, Play, Star, Users, Zap } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
 import { useSmartNavigation } from '@/hooks/useSmartNavigation';
 
 const DEFAULT_HERO = {
-  badge: 'Developer Tools',
-  title: 'Streamlined Testing for Modern Development',
+  logoUrl:
+    'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=120&h=40&fit=crop&crop=center',
+  logoAlt: 'Company Logo',
+  badge: 'New Release',
+  title: 'Build the future with cutting-edge technology',
   subtitle:
-    'Build reliable software with minimal setup. Our testing solutions integrate seamlessly into your workflow, saving time while ensuring precision.',
-  ctaText: 'Start Testing',
-  ctaHref: '/get-started',
-  secondaryCtaText: 'View Documentation',
-  secondaryCtaHref: '/docs',
-  features: ['Zero-config setup', 'Developer-focused API', 'Efficient workflows'],
+    'Streamline your development workflow with our powerful platform designed for modern teams and scalable applications.',
+  primaryCtaText: 'Get Started Free',
+  primaryCtaHref: '/signup',
+  secondaryCtaText: 'Watch Demo',
+  secondaryCtaHref: '/demo',
+  heroImageUrl:
+    'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&h=600&fit=crop&crop=center',
+  heroImageAlt: 'Technology dashboard interface',
   stats: [
-    { label: 'Setup Time', value: '< 2 min', icon: 'Zap' },
-    { label: 'Test Coverage', value: '99.9%', icon: 'Target' },
-    { label: 'Developer Hours Saved', value: '40+', icon: 'Code' },
+    { icon: 'Users', value: '10K+', label: 'Active Users' },
+    { icon: 'Star', value: '4.9', label: 'Rating' },
+    { icon: 'Zap', value: '99.9%', label: 'Uptime' },
   ],
+  trustedBy: 'Trusted by 500+ companies worldwide',
 } as const;
 
 type HeroProps = Partial<typeof DEFAULT_HERO>;
@@ -29,132 +35,154 @@ type HeroProps = Partial<typeof DEFAULT_HERO>;
 export default function Hero(props: HeroProps) {
   const config = { ...DEFAULT_HERO, ...props };
   const navigate = useSmartNavigation();
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const handlePrimaryClick = () => {
-    navigate(config.ctaHref);
+    navigate(config.primaryCtaHref);
   };
 
   const handleSecondaryClick = () => {
+    setIsPlaying(true);
     navigate(config.secondaryCtaHref);
   };
 
-  const getIcon = (iconName: string) => {
+  const getStatIcon = (iconName: string) => {
     switch (iconName) {
+      case 'Users':
+        return <Users className="w-5 h-5" />;
+      case 'Star':
+        return <Star className="w-5 h-5" />;
       case 'Zap':
-        return <Zap className="h-5 w-5" />;
-      case 'Target':
-        return <Target className="h-5 w-5" />;
-      case 'Code':
-        return <Code className="h-5 w-5" />;
+        return <Zap className="w-5 h-5" />;
       default:
-        return <Code className="h-5 w-5" />;
+        return <Star className="w-5 h-5" />;
     }
   };
 
   return (
-    <section id="hero" className="bg-background text-foreground py-20 lg:py-32">
+    <section id="hero" className="bg-background text-foreground">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Badge */}
-          <div
-            className={`mb-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <Badge
-              variant="secondary"
-              className="bg-muted text-muted-foreground px-4 py-2 text-sm font-medium"
-            >
-              <span data-editable="badge">{config.badge}</span>
-            </Badge>
-          </div>
+        {/* Header with Logo */}
+        <div className="pt-8 pb-4">
+          <Image
+            src={config.logoUrl}
+            alt={config.logoAlt}
+            width={120}
+            height={40}
+            className="h-10 w-auto"
+            data-editable-src="logoUrl"
+          />
+        </div>
 
-          {/* Main Title */}
-          <div
-            className={`mb-6 transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-6">
-              <span data-editable="title">{config.title}</span>
-            </h1>
-          </div>
+        {/* Main Hero Content */}
+        <div className="py-20 lg:py-32">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+            {/* Left Column - Content */}
+            <div className="space-y-8">
+              {/* Badge */}
+              <div className="flex justify-start">
+                <Badge variant="secondary" className="bg-accent text-accent-foreground px-4 py-2">
+                  <span data-editable="badge">{config.badge}</span>
+                </Badge>
+              </div>
 
-          {/* Subtitle */}
-          <div
-            className={`mb-8 transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              <span data-editable="subtitle">{config.subtitle}</span>
-            </p>
-          </div>
+              {/* Title */}
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+                <span data-editable="title">{config.title}</span>
+              </h1>
 
-          {/* Features List */}
-          <div
-            className={`mb-10 transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-              {config.features.map((feature, idx) => (
-                <div key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <div className="w-1.5 h-1.5 bg-primary rounded-full" />
-                  <span data-editable={`features[${idx}]`}>{feature}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+              {/* Subtitle */}
+              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+                <span data-editable="subtitle">{config.subtitle}</span>
+              </p>
 
-          {/* CTA Buttons */}
-          <div
-            className={`mb-16 transition-all duration-700 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                onClick={handlePrimaryClick}
-                data-editable-href="ctaHref"
-                data-href={config.ctaHref}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 text-base font-medium group"
-              >
-                <span data-editable="ctaText">{config.ctaText}</span>
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={handleSecondaryClick}
-                data-editable-href="secondaryCtaHref"
-                data-href={config.secondaryCtaHref}
-                className="border-border text-foreground hover:bg-accent hover:text-accent-foreground px-8 py-3 text-base font-medium"
-              >
-                <span data-editable="secondaryCtaText">{config.secondaryCtaText}</span>
-              </Button>
-            </div>
-          </div>
-
-          {/* Stats Cards */}
-          <div
-            className={`transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              {config.stats.map((stat, idx) => (
-                <Card
-                  key={idx}
-                  className="bg-card text-card-foreground border-border hover:bg-accent/50 transition-colors"
+              {/* CTA Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button
+                  size="lg"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-lg"
+                  onClick={handlePrimaryClick}
+                  data-editable-href="primaryCtaHref"
+                  data-href={config.primaryCtaHref}
                 >
-                  <CardContent className="p-6 text-center">
-                    <div className="flex justify-center mb-3 text-primary">
-                      {getIcon(stat.icon)}
+                  <span data-editable="primaryCtaText">{config.primaryCtaText}</span>
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-border text-foreground hover:bg-accent hover:text-accent-foreground px-8 py-6 text-lg"
+                  onClick={handleSecondaryClick}
+                  data-editable-href="secondaryCtaHref"
+                  data-href={config.secondaryCtaHref}
+                >
+                  <Play className={`mr-2 w-5 h-5 ${isPlaying ? 'animate-pulse' : ''}`} />
+                  <span data-editable="secondaryCtaText">{config.secondaryCtaText}</span>
+                </Button>
+              </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-8 pt-8 border-t border-border">
+                {config.stats.map((stat, idx) => (
+                  <div key={idx} className="text-center sm:text-left">
+                    <div className="flex items-center justify-center sm:justify-start gap-2 mb-2">
+                      {getStatIcon(stat.icon)}
+                      <span className="text-2xl font-bold" data-editable={`stats[${idx}].value`}>
+                        {stat.value}
+                      </span>
                     </div>
-                    <div className="text-2xl font-bold text-foreground mb-1">
-                      <span data-editable={`stats[${idx}].value`}>{stat.value}</span>
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      <span data-editable={`stats[${idx}].label`}>{stat.label}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    <p
+                      className="text-sm text-muted-foreground"
+                      data-editable={`stats[${idx}].label`}
+                    >
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right Column - Hero Image */}
+            <div className="relative">
+              <div className="relative overflow-hidden rounded-2xl bg-card shadow-2xl">
+                <Image
+                  src={config.heroImageUrl}
+                  alt={config.heroImageAlt}
+                  width={800}
+                  height={600}
+                  className="w-full h-auto object-cover transition-transform duration-300 hover:scale-105"
+                  data-editable-src="heroImageUrl"
+                  priority
+                />
+
+                {/* Overlay gradient */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
+              </div>
+
+              {/* Floating elements for visual interest */}
+              <div className="absolute -top-4 -right-4 w-24 h-24 bg-primary/10 rounded-full blur-xl" />
+              <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-accent/10 rounded-full blur-xl" />
+            </div>
+          </div>
+
+          {/* Trusted By Section */}
+          <div className="mt-20 text-center">
+            <p className="text-sm text-muted-foreground mb-8">
+              <span data-editable="trustedBy">{config.trustedBy}</span>
+            </p>
+
+            {/* Company logos placeholder */}
+            <div className="flex justify-center items-center gap-8 opacity-50 grayscale">
+              <div className="w-24 h-8 bg-muted rounded flex items-center justify-center text-xs">
+                Logo 1
+              </div>
+              <div className="w-24 h-8 bg-muted rounded flex items-center justify-center text-xs">
+                Logo 2
+              </div>
+              <div className="w-24 h-8 bg-muted rounded flex items-center justify-center text-xs">
+                Logo 3
+              </div>
             </div>
           </div>
         </div>

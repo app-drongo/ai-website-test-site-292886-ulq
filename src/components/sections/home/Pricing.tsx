@@ -3,33 +3,30 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Check } from 'lucide-react';
+import { Check, Zap, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useSmartNavigation } from '@/hooks/useSmartNavigation';
 
 const DEFAULT_PRICING = {
   title: 'Simple, transparent pricing',
-  subtitle: 'Choose the perfect plan for your needs. Upgrade or downgrade at any time.',
-  monthlyLabel: 'Monthly',
-  yearlyLabel: 'Yearly',
-  yearlyDiscount: 'Save 20%',
+  subtitle: 'Choose the perfect plan for your needs. No hidden fees, no surprises.',
+  billingToggleText: 'Annual billing (save 20%)',
   plans: [
     {
-      name: 'Basic',
-      description: 'Perfect for getting started',
-      monthlyPrice: 9,
-      yearlyPrice: 86,
-      popular: false,
+      name: 'Starter',
+      description: 'Perfect for individuals and small projects',
+      monthlyPrice: 29,
+      yearlyPrice: 232,
       features: ['Up to 5 projects', '10GB storage', 'Email support', 'Basic analytics'],
-      ctaText: 'Get Started',
-      ctaHref: '/signup?plan=basic',
+      ctaText: 'Start free trial',
+      ctaHref: '/signup?plan=starter',
+      popular: false,
     },
     {
       name: 'Pro',
-      description: 'Best for growing teams',
-      monthlyPrice: 29,
-      yearlyPrice: 278,
-      popular: true,
+      description: 'Ideal for growing teams and businesses',
+      monthlyPrice: 99,
+      yearlyPrice: 792,
       features: [
         'Unlimited projects',
         '100GB storage',
@@ -38,25 +35,26 @@ const DEFAULT_PRICING = {
         'Team collaboration',
         'API access',
       ],
-      ctaText: 'Start Free Trial',
+      ctaText: 'Start free trial',
       ctaHref: '/signup?plan=pro',
+      popular: true,
     },
     {
       name: 'Enterprise',
-      description: 'For large organizations',
-      monthlyPrice: 99,
-      yearlyPrice: 950,
-      popular: false,
+      description: 'For large organizations with custom needs',
+      monthlyPrice: 299,
+      yearlyPrice: 2392,
       features: [
         'Everything in Pro',
         'Unlimited storage',
         '24/7 phone support',
         'Custom integrations',
-        'Advanced security',
-        'Dedicated manager',
+        'SSO & advanced security',
+        'Dedicated account manager',
       ],
-      ctaText: 'Contact Sales',
+      ctaText: 'Contact sales',
       ctaHref: '/contact?plan=enterprise',
+      popular: false,
     },
   ],
 } as const;
@@ -72,29 +70,41 @@ export default function Pricing(props: PricingProps) {
     navigate(href);
   };
 
+  const formatPrice = (monthly: number, yearly: number) => {
+    if (isYearly) {
+      return {
+        price: Math.floor(yearly / 12),
+        period: 'month',
+        billing: 'billed annually',
+      };
+    }
+    return {
+      price: monthly,
+      period: 'month',
+      billing: 'billed monthly',
+    };
+  };
+
   return (
     <section id="pricing" className="bg-background text-foreground py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
+          <h2 className="text-4xl sm:text-5xl font-bold mb-4">
             <span data-editable="title">{config.title}</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             <span data-editable="subtitle">{config.subtitle}</span>
           </p>
 
-          {/* Billing Toggle */}
           <div className="flex items-center justify-center gap-4 mt-8">
-            <span
-              className={`text-sm ${!isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}
-            >
-              <span data-editable="monthlyLabel">{config.monthlyLabel}</span>
+            <span className={`text-sm ${!isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+              Monthly
             </span>
             <button
               onClick={() => setIsYearly(!isYearly)}
-              className="relative inline-flex h-6 w-11 items-center rounded-full bg-muted transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 data-[checked]:bg-primary"
-              data-checked={isYearly}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                isYearly ? 'bg-primary' : 'bg-muted'
+              }`}
               role="switch"
               aria-checked={isYearly}
             >
@@ -104,82 +114,80 @@ export default function Pricing(props: PricingProps) {
                 }`}
               />
             </button>
-            <div className="flex items-center gap-2">
-              <span
-                className={`text-sm ${isYearly ? 'text-foreground font-medium' : 'text-muted-foreground'}`}
-              >
-                <span data-editable="yearlyLabel">{config.yearlyLabel}</span>
-              </span>
-              {isYearly && (
-                <Badge variant="secondary" className="text-xs">
-                  <span data-editable="yearlyDiscount">{config.yearlyDiscount}</span>
-                </Badge>
-              )}
-            </div>
+            <span className={`text-sm ${isYearly ? 'text-foreground' : 'text-muted-foreground'}`}>
+              <span data-editable="billingToggleText">{config.billingToggleText}</span>
+            </span>
           </div>
         </div>
 
-        {/* Pricing Cards */}
-        <div className="grid gap-8 lg:grid-cols-3 max-w-7xl mx-auto">
-          {config.plans.map((plan, idx) => (
-            <Card
-              key={idx}
-              className={`relative ${
-                plan.popular
-                  ? 'border-primary shadow-lg scale-105 bg-card'
-                  : 'border-border bg-card'
-              }`}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
-                </div>
-              )}
+        <div className="grid gap-8 lg:grid-cols-3">
+          {config.plans.map((plan, idx) => {
+            const pricing = formatPrice(plan.monthlyPrice, plan.yearlyPrice);
 
-              <CardHeader className="text-center pb-8">
-                <h3 className="text-xl font-semibold mb-2">
-                  <span data-editable={`plans[${idx}].name`}>{plan.name}</span>
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4">
-                  <span data-editable={`plans[${idx}].description`}>{plan.description}</span>
-                </p>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">
-                    ${isYearly ? plan.yearlyPrice : plan.monthlyPrice}
-                  </span>
-                  <span className="text-muted-foreground">/{isYearly ? 'year' : 'month'}</span>
-                </div>
-              </CardHeader>
+            return (
+              <Card
+                key={idx}
+                className={`relative bg-card text-card-foreground border-border transition-all duration-300 hover:shadow-lg ${
+                  plan.popular ? 'border-primary shadow-lg scale-105' : ''
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <Badge className="bg-primary text-primary-foreground px-4 py-1">
+                      <Star className="w-3 h-3 mr-1" />
+                      Most Popular
+                    </Badge>
+                  </div>
+                )}
 
-              <CardContent className="space-y-6">
-                <ul className="space-y-3">
-                  {plan.features.map((feature, featureIdx) => (
-                    <li key={featureIdx} className="flex items-start gap-3">
-                      <Check className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="text-sm">
-                        <span data-editable={`plans[${idx}].features[${featureIdx}]`}>
-                          {feature}
+                <CardHeader className="text-center pb-8">
+                  <h3 className="text-2xl font-bold mb-2">
+                    <span data-editable={`plans[${idx}].name`}>{plan.name}</span>
+                  </h3>
+                  <p className="text-muted-foreground mb-6">
+                    <span data-editable={`plans[${idx}].description`}>{plan.description}</span>
+                  </p>
+
+                  <div className="mb-6">
+                    <div className="flex items-baseline justify-center gap-1">
+                      <span className="text-4xl font-bold">${pricing.price}</span>
+                      <span className="text-muted-foreground">/{pricing.period}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">{pricing.billing}</p>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-6">
+                  <ul className="space-y-3">
+                    {plan.features.map((feature, featureIdx) => (
+                      <li key={featureIdx} className="flex items-start gap-3">
+                        <Check className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                        <span className="text-sm">
+                          <span data-editable={`plans[${idx}].features[${featureIdx}]`}>
+                            {feature}
+                          </span>
                         </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                      </li>
+                    ))}
+                  </ul>
 
-                <Button
-                  onClick={() => handlePlanSelect(plan.ctaHref)}
-                  className={`w-full ${
-                    plan.popular
-                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                  }`}
-                  data-editable-href={`plans[${idx}].ctaHref`}
-                  data-href={plan.ctaHref}
-                >
-                  <span data-editable={`plans[${idx}].ctaText`}>{plan.ctaText}</span>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                  <Button
+                    onClick={() => handlePlanSelect(plan.ctaHref)}
+                    className={`w-full ${
+                      plan.popular
+                        ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                        : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                    }`}
+                    data-editable-href={`plans[${idx}].ctaHref`}
+                    data-href={plan.ctaHref}
+                  >
+                    {plan.popular && <Zap className="w-4 h-4 mr-2" />}
+                    <span data-editable={`plans[${idx}].ctaText`}>{plan.ctaText}</span>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>
